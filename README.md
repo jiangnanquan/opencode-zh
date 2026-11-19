@@ -2,16 +2,16 @@
 
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Platform](https://img.shields.io/badge/platform-macOS%20%7C%20Linux%20%7C%20Windows-lightgrey.svg)](#)
-[![OpenCode](https://img.shields.io/badge/OpenCode-v2.2.x%20(v2.2.2)-brightgreen.svg)](#)
+[![OpenCode](https://img.shields.io/badge/OpenCode-v2.3.x%20(v2.3.2)-brightgreen.svg)](#)
 
 > 一个 **OpenCode TUI 汉化插件**：在渲染层按词典精确匹配翻译界面文字，**零侵入、跟随官方版本、无需重新编译**。只做 UI 汉化，不碰模型配置与 AI 行为。
 
 ## 这是什么
 
-- **汉化插件**：`tui.js`（渲染层 hook）+ `translate.js`（翻译器）+ `dict.json`（1498 条词典）
+- **汉化插件**：`tui.js`（渲染层 hook）+ `translate.js`（翻译器）+ `dict.json`（1548 条词典）
 - **一键安装**：`bash scripts/install.sh` 写入 `~/.config/opencode/cli.json`，重启即生效
 - **零侵入**：运行时 hook `@opentui/core` 的渲染主路径，不改二进制、不重编译
-- **跟随官方**：官方升级后通常只需更新词典，无需重新编译重签名（已验证兼容至 `v2.2.2`）
+- **跟随官方**：官方升级后通常只需更新词典，无需重新编译重签名（已验证兼容至 `v2.3.2`）
 - **AI 友好**：整个仓库是 skill（`SKILL.md` 为唯一入口），任何 AI agent 按它即可独立维护
 
 ## 安装
@@ -51,9 +51,9 @@ opencode-zh/              ← 仓库根 = 插件包根
 ├── package.json          插件元数据
 ├── tui.js                ★ 渲染层 hook
 ├── translate.js          精确匹配翻译器
-├── dict.json             ★ 运行时词典（1498 条）
+├── dict.json             ★ 运行时词典（1548 条）
 ├── server.js / rpc.js    占位入口（绕过 OpenCode 2.0.30 的 Host.resolve bug）
-├── opencode-i18n/        自产词条源（444 条源码规则）
+├── opencode-i18n/        自产词条源（494 条源码规则）
 ├── scripts/              install.sh / extract_dict.py / build-dict.py
 ├── SOP.md                参考手册（原理、格式、踩坑）
 └── PITFALLS.md           踩坑记录与故障排查
@@ -63,7 +63,8 @@ opencode-zh/              ← 仓库根 = 插件包根
 
 运行时 hook `@opentui/core` 的渲染主路径，按「完整字符串精确匹配」翻译：
 
-- `TextBuffer.setText` / `TextBuffer.setStyledText` —— 文本渲染主路径
+- `TextRenderable.content` / `TextNodeRenderable.prepareWithInheritedStyle` —— OpenTUI 0.8+ `<text>` / `<span>` 原生场景主路径
+- `TextBuffer.setText` / `TextBuffer.setStyledText` —— 文本缓冲主路径（含 `CodeRenderable` 与旧版 OpenTUI）
 - `InputRenderable.placeholder` / `TextareaRenderable.placeholder` —— 输入框占位符
 
 只按完整字符串匹配（不按单词边界），天然规避「简单单词误伤」；hook 失效静默降级回英文。

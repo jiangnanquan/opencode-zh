@@ -1,7 +1,8 @@
 // opencode TUI 汉化插件：在渲染层按词典翻译界面文字，不改二进制。
 //
 // 拦截点：
-// - TextBuffer.setStyledText：chunk 级替换（所有文本渲染的主路径）
+// - TextBuffer.setText / setStyledText：旧版 OpenTUI 与 CodeRenderable 等文本主路径
+// - TextRenderable.content / TextNodeRenderable.prepareWithInheritedStyle：OpenTUI 0.8+ 原生场景主路径
 // - InputRenderable / TextareaRenderable 的 placeholder 访问器
 //
 // 任何 hook 失败都只写日志并降级，不影响 TUI 启动。
@@ -58,7 +59,7 @@ function patchSetter(Cls, prop, transform, label, restore) {
     ...desc,
     set(value) {
       try {
-        if (typeof value === "string") value = transform(value)
+        value = transform(value)
       } catch {
         // 降级为原值
       }
@@ -66,6 +67,28 @@ function patchSetter(Cls, prop, transform, label, restore) {
     },
   })
   restore.push(() => Object.defineProperty(Cls.prototype, prop, desc))
+  log(`${label}：注册成功`)
+}
+
+/** 包装原型方法（在返回值之后执行就地转换）；成功则把恢复函数压入 restore。 */
+function patchAfter(Cls, method, after, label, restore) {
+  if (typeof Cls?.prototype?.[method] !== "function") {
+    log(`${label}：方法不存在，跳过`)
+    return
+  }
+  const original = Cls.prototype[method]
+  Cls.prototype[method] = function (...args) {
+    const result = original.apply(this, args)
+    try {
+      after(result)
+    } catch {
+      // 降级为原返回值
+    }
+    return result
+  }
+  restore.push(() => {
+    Cls.prototype[method] = original
+  })
   log(`${label}：注册成功`)
 }
 
@@ -139,16 +162,30 @@ export default Plugin.define({
         }
       }
 
+      const translateStyled = (styled) => {
+        const chunks = styled?.chunks
+        translator.applyChunks(chunks)
+        if (audit && Array.isArray(chunks)) {
+          for (const chunk of chunks) auditText(chunk?.text)
+        }
+        return styled
+      }
+
+      const translateValue = (value) => {
+        if (typeof value === "string") {
+          auditText(value)
+          return translator.translate(value)
+        }
+        if (value && typeof value === "object" && Array.isArray(value.chunks)) {
+          return translateStyled(value)
+        }
+        return value
+      }
+
       patchMethod(
         core.TextBuffer,
         "setStyledText",
-        (styled) => {
-          const chunks = styled?.chunks
-          translator.applyChunks(chunks)
-          if (audit && Array.isArray(chunks)) {
-            for (const chunk of chunks) auditText(chunk?.text)
-          }
-        },
+        translateStyled,
         "TextBuffer.setStyledText",
         restore,
       )
@@ -159,20 +196,24 @@ export default Plugin.define({
       patchTextMethod(
         core.TextBuffer,
         "setText",
-        (text) => {
-          auditText(text)
-          return translator.translate(text)
-        },
+        translateValue,
         "TextBuffer.setText",
         restore,
       )
 
-      const placeholderTransform = (value) => {
-        auditText(value)
-        return translator.translate(value)
-      }
-      patchSetter(core.InputRenderable, "placeholder", placeholderTransform, "InputRenderable.placeholder", restore)
-      patchSetter(core.TextareaRenderable, "placeholder", placeholderTransform, "TextareaRenderable.placeholder", restore)
+      // OpenTUI 0.8+ 中 <text> / <span>（TextRenderable）直接走 nativeScene.setText，
+      // 不再经过 TextBuffer.setText / setStyledText，需补齐这两处渲染入口。
+      patchSetter(core.TextRenderable, "content", translateValue, "TextRenderable.content", restore)
+      patchAfter(
+        core.TextNodeRenderable,
+        "prepareWithInheritedStyle",
+        translateStyled,
+        "TextNodeRenderable.prepareWithInheritedStyle",
+        restore,
+      )
+
+      patchSetter(core.InputRenderable, "placeholder", translateValue, "InputRenderable.placeholder", restore)
+      patchSetter(core.TextareaRenderable, "placeholder", translateValue, "TextareaRenderable.placeholder", restore)
     } catch (e) {
       log(`setup 失败：${String(e)}`)
     }

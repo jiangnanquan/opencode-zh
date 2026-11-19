@@ -18,6 +18,11 @@ const DYNAMIC_RULES = [
   { re: /^This will always allow (.+) for this project\.$/, replace: (m) => `对于当前项目，将始终允许执行 ${m[1]}。` },
   // "+3 more" → "+还有 3 条"
   { re: /^\+(\d+) more$/, replace: (m) => `+还有 ${m[1]} 条` },
+  // "OpenCode Go [5 hour] usage limit reached" → "已达到 OpenCode Go [5 hour] 用量上限"
+  {
+    re: /^OpenCode Go (?:(.+?) )?usage limit reached$/,
+    replace: (m) => (m[1] ? `已达到 OpenCode Go ${m[1]} 用量上限` : "已达到 OpenCode Go 用量上限"),
+  },
 ]
 
 // 工具回合摘要（如 "1 command, 3 edits, 2 thoughts"）是运行时按数量拼接的整串，

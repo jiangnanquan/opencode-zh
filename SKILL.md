@@ -29,11 +29,11 @@ opencode
 opencode-zh/              ← 仓库根 = 插件包根
 ├── SKILL.md              ★ 唯一入口（AI agent 读它即可完成全部工作）
 ├── package.json          插件元数据（exports "./tui"）
-├── tui.js                ★ 渲染层 hook（TextBuffer.setText / setStyledText / placeholder）
+├── tui.js                ★ 渲染层 hook（TextRenderable / TextNodeRenderable / TextBuffer / placeholder）
 ├── translate.js          精确匹配翻译器（含动态正则规则）
-├── dict.json             ★ 运行时词典（1498 条，融合社区 + 自产）
+├── dict.json             ★ 运行时词典（1548 条，融合社区 + 自产）
 ├── server.js / rpc.js    占位入口（绕过 OpenCode 2.0.30 的 Host.resolve bug）
-├── opencode-i18n/        自产词条源（444 条源码规则，构建输入）
+├── opencode-i18n/        自产词条源（494 条源码规则，构建输入）
 ├── scripts/
 │   ├── install.sh        ★ 一键安装/更新
 │   ├── extract_dict.py   自产规则 → 纯字符串词条（dict-own.json）
@@ -62,7 +62,8 @@ bash scripts/install.sh
 ## 汉化原理（简要）
 
 1. `tui.js` 在插件 `setup` 阶段 hook `@opentui/core` 的渲染主路径：
-   - `TextBuffer.setText(text)` —— 纯文本渲染（无样式，覆盖大部分 UI 文案）
+   - `TextRenderable.content` / `TextNodeRenderable.prepareWithInheritedStyle` —— OpenTUI 0.8+ `<text>` / `<span>` 原生场景主路径
+   - `TextBuffer.setText(text)` —— 纯文本渲染（`CodeRenderable` 与旧版 OpenTUI）
    - `TextBuffer.setStyledText(StyledText)` —— 带样式文本（`styled.chunks[].text`）
    - `InputRenderable.placeholder` / `TextareaRenderable.placeholder` —— 输入框占位符
 2. `translate.js` 做**完整字符串精确匹配**（词典 `{ "原文": "译文" }`），另加受控的

@@ -50,7 +50,9 @@
 
 | hook 点 | 签名 | 覆盖 |
 |---|---|---|
-| `TextBuffer.setText(text)` | `(string) => void` | 纯文本（无样式），覆盖大部分 UI 文案 |
+| `TextRenderable.content` | setter 访问器 | OpenTUI 0.8+ 原生场景文本（string 或 StyledText） |
+| `TextNodeRenderable.prepareWithInheritedStyle` | `(...) => { chunks }` | OpenTUI 0.8+ JSX `<text>` / `<span>` 节点树聚合 chunks |
+| `TextBuffer.setText(text)` | `(string) => void` | 纯文本（`CodeRenderable` 及旧版 OpenTUI 主路径） |
 | `TextBuffer.setStyledText(StyledText)` | `(StyledText) => void` | 带样式文本，`styled.chunks[].text` 就地替换 |
 | `InputRenderable.placeholder` | setter 访问器 | 单行输入框占位符 |
 | `TextareaRenderable.placeholder` | setter 访问器 | 多行输入框占位符 |
@@ -83,7 +85,7 @@
 
 ### 3.1 自产词条提取
 
-`scripts/extract_dict.py` 从 `opencode-i18n/` 的 444 条「带上下文源码规则」提取「纯字符串 → 译文」：
+`scripts/extract_dict.py` 从 `opencode-i18n/` 的 494 条「带上下文源码规则」提取「纯字符串 → 译文」：
 
 - 裸文本（`Could not load skills` → `无法加载技能`）直接作为词条
 - 带上下文（`title="Select agent"`）提取引号内 / JSX 文本，key/value 按位置配对
@@ -117,9 +119,11 @@ bash scripts/install.sh          # 写入 cli.json 的 plugins 数组（幂等�
 # 重启 opencode，观察插件加载日志
 cat /tmp/opencode-zh-plugin.log
 # 期望输出：
-#   setup：内置词典 1498 条
-#   TextBuffer.setText：注册成功
+#   setup：内置词典 1548 条，审计模式 关
 #   TextBuffer.setStyledText：注册成功
+#   TextBuffer.setText：注册成功
+#   TextRenderable.content：注册成功
+#   TextNodeRenderable.prepareWithInheritedStyle：注册成功
 #   InputRenderable.placeholder：注册成功
 #   TextareaRenderable.placeholder：注册成功
 
