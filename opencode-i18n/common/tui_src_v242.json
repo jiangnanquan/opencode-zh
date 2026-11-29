@@ -1,0 +1,11 @@
+{
+  "file": "packages/tui/src/* (v2.4.2 增量 UI 词条)",
+  "description": "OpenCode v2.3.2 -> v2.4.2 新增及补全 TUI 界面词条（审计模式实测渲染层英文残留，完整字符串精确匹配；键位标签、模型名、VCS 等专有缩写按红线保持英文）",
+  "replacements": {
+    "\"Search commands\"": "\"搜索命令\"",
+    "\"Search models\"": "\"搜索模型\"",
+    "\"connect integration\"": "\"连接集成\"",
+    "\"favorite\"": "\"收藏\"",
+    "\" create an automation, or list, pause, resume and delete this project's automations\"": "\" 创建自动化，或列出、暂停、恢复和删除此项目的自动化\""
+  }
+}

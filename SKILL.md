@@ -31,7 +31,7 @@ opencode-zh/              ← 仓库根 = 插件包根
 ├── package.json          插件元数据（exports "./tui"）
 ├── tui.js                ★ 渲染层 hook（TextRenderable / TextNodeRenderable / TextBuffer / placeholder）
 ├── translate.js          精确匹配翻译器（含动态正则规则）
-├── dict.json             ★ 运行时词典（1548 条，融合社区 + 自产）
+├── dict.json             ★ 运行时词典（1553 条，融合社区 + 自产）
 ├── server.js / rpc.js    占位入口（绕过 OpenCode 2.0.30 的 Host.resolve bug）
 ├── opencode-i18n/        自产词条源（494 条源码规则，构建输入）
 ├── scripts/
@@ -58,6 +58,20 @@ bash scripts/install.sh
 
 社区词典获取（一次性）：`gh api` 拉取 `xlht4106/opencode-zh-hans` 的 `dict.json`，
 放到 `/tmp/oc-zh-hans-ref/dict.json`（或 `scripts/build-dict.py` 的第一个参数）。
+
+## 官方升级后找漂移（审计模式）
+
+不想靠肉眼扫界面时，用审计模式让插件自己报告「渲染层出现过、但词典没命中」的字符串：
+
+```bash
+rm -f /tmp/opencode-zh-audit.log
+OPENCODE_ZH_AUDIT=1 opencode        # 跑一遍主要界面：主页 / ctrl+p 命令面板 / ctrl+x m 模型面板
+sort -u /tmp/opencode-zh-audit.log  # 汇总未命中的英文串
+```
+
+审计只记录「含 ≥3 个字母、不含中文、且确实未被翻译」的串。输出里通常混着**不该翻**的
+键位标签（`ctrl+p`、`shift+tab`）、模型名与仓库路径——按红线只挑**用户可见文案**补进
+`opencode-i18n/` 的对应规则文件，再走上面的「更新词典」三步。
 
 ## 汉化原理（简要）
 

@@ -144,7 +144,7 @@ export default Plugin.define({
     const restore = []
     try {
       const translator = loadDictionary()
-      const audit = context?.options?.audit === true
+      const audit = process.env.OPENCODE_ZH_AUDIT === "1" || context?.options?.audit === true
       const seen = new Set()
       log(`setup：内置词典 ${translator.size} 条，审计模式 ${audit ? "开" : "关"}`)
 

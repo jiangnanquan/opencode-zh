@@ -119,7 +119,7 @@ bash scripts/install.sh          # 写入 cli.json 的 plugins 数组（幂等�
 # 重启 opencode，观察插件加载日志
 cat /tmp/opencode-zh-plugin.log
 # 期望输出：
-#   setup：内置词典 1548 条，审计模式 关
+#   setup：内置词典 1553 条，审计模式 关
 #   TextBuffer.setStyledText：注册成功
 #   TextBuffer.setText：注册成功
 #   TextRenderable.content：注册成功
@@ -127,7 +127,10 @@ cat /tmp/opencode-zh-plugin.log
 #   InputRenderable.placeholder：注册成功
 #   TextareaRenderable.placeholder：注册成功
 
-# 或看 reconcile 日志，plugins 数应从 12（纯内置）增至 13（含 opencode-zh）
+# 或看 reconcile 日志，plugins 数应包含 opencode-zh（2.4.2 实测为 15）
+
+# 漂移排查：开启审计模式跑一遍界面，插件会把「渲染层出现但词典未命中」的串写入
+# /tmp/opencode-zh-audit.log（环境变量 OPENCODE_ZH_AUDIT=1 强制开启，优先级高于插件 options）
 grep "reconciliation completed" ~/.local/share/opencode/log/opencode.log | tail -1
 ```
 
